@@ -6,7 +6,7 @@
   <title>Keta in 3D: buildings on low ground</title>
   <meta name="description" content="Building heights and a low-ground screen for Keta, Ghana, from open data, with its error shown.">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <div id="map" aria-label="3D map of buildings in Keta"></div>
@@ -123,6 +123,7 @@
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/deck.gl@9.0.38/dist.min.js"></script>
-  <script src="app.js"></script>
+  <!-- Raise v here and DATA_VERSION in app.js on each release, so browsers never mix old and new files. -->
+  <script src="app.js?v=3"></script>
 </body>
 </html>

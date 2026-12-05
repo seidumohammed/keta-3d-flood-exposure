@@ -1,5 +1,6 @@
 "use strict";
 
+const DATA_VERSION = 3;
 const FLAGGED = [217, 95, 2];
 const OTHER = [150, 160, 170];
 const NO_DATA = [225, 225, 225];
@@ -86,9 +87,26 @@ const wet = (k, level, offset) => k !== null && k <= level - offset;
 const isLow = (p, level = state.level, offset = state.offset) => wet(p.k, level, offset);
 // Buildings passing the height and area filters; counts, chart and CSV use these.
 const inGroup = (p, group) => [...state[group]].some((name) => CLASSES[group][name](p));
-const selection = () => state.data.features.filter((f) => inGroup(f.properties, "height") && inGroup(f.properties, "size"));
-const drawn = (list) => state.show === "all" ? list
-  : list.filter((f) => f.properties.z !== null && isLow(f.properties) === (state.show === "flagged"));
+// The lists are cached because deck.gl rebuilds every building when it is handed a new array.
+const cached = (keyOf, make) => {
+  let key;
+  let value;
+  return () => {
+    const next = keyOf();
+    if (next !== key) {
+      key = next;
+      value = make();
+    }
+    return value;
+  };
+};
+const filterKey = () => `${[...state.height].sort()}|${[...state.size].sort()}`;
+const selection = cached(filterKey, () =>
+  state.data.features.filter((f) => inGroup(f.properties, "height") && inGroup(f.properties, "size")));
+const drawn = cached(
+  () => `${filterKey()}|${state.show}|${state.show === "all" ? "" : `${state.level},${state.offset}`}`,
+  () => state.show === "all" ? selection()
+    : selection().filter((f) => f.properties.z !== null && isLow(f.properties) === (state.show === "flagged")));
 const countLow = (level, offset, list) => list.reduce((n, f) => n + isLow(f.properties, level, offset), 0);
 
 function erf(x) {
@@ -134,9 +152,13 @@ function legend() {
     .join("") + note;
 }
 
+const CHART_LEVELS = Array.from({ length: 17 }, (_, i) => i / 4);
+const chartCounts = cached(filterKey, () =>
+  CHART_LINES.map(({ offset }) => CHART_LEVELS.map((level) => countLow(level, offset, selection()))));
+
 function chart(list) {
   const total = Math.max(1, list.filter((f) => f.properties.z !== null).length);
-  const levels = Array.from({ length: 17 }, (_, i) => i / 4);
+  const levels = CHART_LEVELS;
   const x = (level) => 36 + (level / 4) * 250;
   const y = (n) => 100 - (n / total) * 90;
   const grid = [0, 0.5, 1].map((share) => {
@@ -145,8 +167,9 @@ function chart(list) {
       `<text x="32" y="${at + 3}" text-anchor="end">${share * 100}%</text>`;
   });
   const ticks = [0, 1, 2, 3, 4].map((v) => `<text x="${x(v)}" y="113" text-anchor="middle">${v} m</text>`);
-  const lines = CHART_LINES.map(({ offset, label, colour, dash }) => {
-    const points = levels.map((l) => `${x(l)},${y(countLow(l, offset, list))}`).join(" ");
+  const counts = chartCounts();
+  const lines = CHART_LINES.map(({ label, colour, dash }, line) => {
+    const points = levels.map((l, i) => `${x(l)},${y(counts[line][i])}`).join(" ");
     return `<polyline points="${points}" fill="none" stroke="${colour}" stroke-width="2" stroke-dasharray="${dash}">` +
       `<title>${label}</title></polyline>`;
   });
@@ -255,7 +278,7 @@ function render() {
   inView();
   chart(list);
   $("filter-state").textContent = filtered || state.show !== "all" ? "(on)" : "";
-  overlay.setProps({ layers: layers(drawn(list)) });
+  overlay.setProps({ layers: layers(drawn()) });
 }
 
 /* ---------- actions ---------- */
@@ -363,7 +386,7 @@ function saveImage() {
     });
   };
   map.triggerRepaint();
-  overlay.setProps({ layers: layers(drawn(selection())) });
+  overlay.setProps({ layers: layers(drawn()) });
 }
 
 syncControls();
@@ -395,7 +418,14 @@ for (const key of ["level", "offset", "scale"]) {
 $("cells").addEventListener("change", (e) => { state.cells = e.target.checked; render(); });
 $("card-close").addEventListener("click", () => { state.selected = null; render(); });
 $("view-3d").addEventListener("click", () => map.easeTo({ pitch: map.getPitch() > 5 ? 0 : HOME.pitch, bearing: map.getPitch() > 5 ? 0 : HOME.bearing }));
-$("view-all").addEventListener("click", () => map.fitBounds(STRIP, { padding: 40, pitch: 0, bearing: 0 }));
+// Fit the strip into the part of the map that the panel does not cover.
+$("view-all").addEventListener("click", () => {
+  const panel = $("panel").getBoundingClientRect();
+  const padding = { top: 30, right: 30, bottom: 30, left: 30 };
+  if (window.innerWidth > 640) padding.left += panel.right;
+  else padding.bottom += panel.height;
+  map.fitBounds(STRIP, { padding, pitch: 0, bearing: 0 });
+});
 $("share").addEventListener("click", async () => {
   const url = shareUrl();
   history.replaceState(null, "", url);
@@ -418,9 +448,9 @@ const load = (url) => fetch(url).then((r) => {
 });
 
 render();
-load("data/buildings.geojson")
+load(`data/buildings.geojson?v=${DATA_VERSION}`)
   .then((data) => { state.data = data; render(); })
   .catch((err) => { $("count-text").textContent = `Could not load buildings (${err.message}).`; });
-load("data/terrain.json")
+load(`data/terrain.json?v=${DATA_VERSION}`)
   .then((terrain) => { state.terrain = terrain; render(); })
   .catch(() => { $("cells").disabled = true; });
