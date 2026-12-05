@@ -58,4 +58,9 @@ DEM_SIGMA_M = DEM_LE90_M / Z90
 # Whole-area offsets used to show the effect of an error shared by all pixels.
 DEM_OFFSETS_M = (-2.0, -1.0, 0.0, 1.0, 2.0)
 
+# Water levels at which each cell and building is tested for the web map (metres, EGM2008).
+# Covers a 0 to 4 m slider together with a terrain offset of -2 to +2 m.
+MAP_LEVEL_STEP_M = 0.25
+MAP_LEVEL_RANGE_M = (-2.0, 6.0)
+
 GROUND_WINDOW = 3  # cells (about 90 m) for the local land minimum

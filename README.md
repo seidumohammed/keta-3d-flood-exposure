@@ -30,6 +30,20 @@ Read the last two columns first. A 2 m shift is well inside the terrain model's 
 
 The pattern (lagoon-side buildings flagged first) is a reasonable place to start field checks. The counts are not a basis for decisions.
 
+## What the map does
+
+- Water level from 0 to 4 m and a terrain error from -2 to +2 m, both in 0.25 m steps.
+- A chart of flagged buildings against water level for three terrain cases.
+- Colour by low-ground flag, by chance of the ground being below the level, or by height.
+- Optional layer of low land cells on the 30 m terrain grid.
+- Click a building for its height, footprint, volume, modelled ground, the level from which it is flagged and its OpenStreetMap entry.
+- Quick buttons for 1, 2 and 3 m water and for the terrain cases, and a play button that raises the water level.
+- Filters by building height and footprint area (these change the counts, chart and CSV), and a draw filter for flagged or not flagged buildings.
+- Save the current view as a PNG with its settings and credits, or reset everything.
+- Count for the current view, top view and whole-strip buttons, a link that reopens the same view, and a CSV of flagged buildings.
+
+The chance-below colouring assumes a normal terrain error (standard deviation 2.4 m) and ignores whether water can reach the spot.
+
 ## Method
 
 1. **Footprints** from OpenStreetMap, fixed to 2026-12-01 so reruns match.

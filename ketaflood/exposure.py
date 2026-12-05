@@ -43,6 +43,17 @@ def sample(grid: np.ndarray, transform, x, y) -> np.ndarray:
     return out
 
 
+def first_wet_grid(ground: np.ndarray, water: np.ndarray, levels) -> np.ndarray:
+    """Per land cell, the lowest of levels at which it is below water and linked to it.
+
+    inf where that never happens, and on water cells.
+    """
+    out = np.full(ground.shape, np.inf)
+    for level in sorted(levels):
+        out[connected_to_water(ground, water, level) & np.isinf(out)] = level
+    return out
+
+
 def first_connected_level(ground, water, transform, x, y, z, levels) -> np.ndarray:
     """Per point, the lowest of levels at which it is wet and linked to water; else inf."""
     out = np.full(len(z), np.inf)

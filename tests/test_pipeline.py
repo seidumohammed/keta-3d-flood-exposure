@@ -119,3 +119,13 @@ def test_first_connected_level_matches_each_flood_extent():
     assert out[0] == 1  # beside the water
     assert out[1] == 3  # only once the ridge is overtopped
     assert np.isinf(out[2])
+
+
+def test_first_wet_grid_gives_lowest_level_per_land_cell():
+    ground = np.full((3, 5), 9.0)
+    water = np.zeros((3, 5), dtype=bool)
+    water[:, 0] = True
+    ground[1, 1:4] = [0.5, 2.5, 0.5]
+    out = exposure.first_wet_grid(ground, water, [3.0, 1.0, 2.0])
+    assert out[1, 1] == 1 and out[1, 2] == 3 and out[1, 3] == 3
+    assert np.isinf(out[1, 4]) and np.isinf(out[1, 0])

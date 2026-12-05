@@ -69,13 +69,12 @@ def main() -> None:
     area = utm.geometry.area.to_numpy()
     volume = area * heights
 
-    # first_wet: the lowest whole-metre level at which each building is below water and
+    # first_wet: the lowest tested level at which each building is below water and
     # linked to it. Raising the terrain by an offset equals lowering the water by the same
     # amount, so this one number covers every (level, offset) pair, here and in the web map.
     offsets = [int(o) for o in cfg.DEM_OFFSETS_M]
-    steps = range(
-        int(min(cfg.WATER_LEVELS_M)) - max(offsets), int(max(cfg.WATER_LEVELS_M)) - min(offsets) + 1
-    )
+    low, high = cfg.MAP_LEVEL_RANGE_M
+    steps = np.arange(low, high + cfg.MAP_LEVEL_STEP_M, cfg.MAP_LEVEL_STEP_M)
     first_wet = exposure.first_connected_level(ground, water, dem_transform, x, y, z, steps)
     scenarios = []
     for level in cfg.WATER_LEVELS_M:
@@ -126,12 +125,24 @@ def main() -> None:
                     ],
                 },
                 "properties": {
+                    "id": gdf.osm_id.iloc[i],
+                    "a": round(float(area[i])),
                     "h": _num(heights[i]),
                     "z": _num(z[i], 2),
-                    "k": int(first_wet[i]) if np.isfinite(first_wet[i]) else None,
+                    "k": _num(first_wet[i], 2),
                 },
             }
         )
+
+    # Land cells of the terrain grid, for the low-ground layer in the web map.
+    wet_grid = exposure.first_wet_grid(ground, water, steps)
+    rows, cols = np.nonzero(np.isfinite(wet_grid))
+    t = dem_transform
+    terrain = {
+        "origin": [t.c, t.f],
+        "cell": [t.a, t.e],
+        "cells": [[int(c), int(r), round(float(wet_grid[r, c]), 2)] for r, c in zip(rows, cols)],
+    }
 
     for folder in (cfg.PROCESSED, cfg.WEB_DATA):
         folder.mkdir(parents=True, exist_ok=True)
@@ -140,6 +151,9 @@ def main() -> None:
     (cfg.WEB_DATA / "buildings.geojson").write_text(
         json.dumps({"type": "FeatureCollection", "features": features}, separators=(",", ":")),
         encoding="utf-8",
+    )
+    (cfg.WEB_DATA / "terrain.json").write_text(
+        json.dumps(terrain, separators=(",", ":")), encoding="utf-8"
     )
     print(json.dumps(summary, indent=2))
 

@@ -15,33 +15,87 @@
     <h1>Keta in 3D: buildings on low ground</h1>
     <p class="lead">A screening view from open data. It is not a flood forecast and not advice about any single building.</p>
 
-    <fieldset>
-      <legend>Water level, metres above the EGM2008 geoid</legend>
-      <div class="choices">
-        <label><input type="radio" name="level" value="1"><span>1 m</span></label>
-        <label><input type="radio" name="level" value="2" checked><span>2 m</span></label>
-        <label><input type="radio" name="level" value="3"><span>3 m</span></label>
-      </div>
-    </fieldset>
+    <label class="block" for="level">Water level: <output id="level-text">2 m</output> above the EGM2008 geoid</label>
+    <input id="level" type="range" min="0" max="4" step="0.25" value="2">
+    <div class="row">
+      <button type="button" data-level="1">1 m</button>
+      <button type="button" data-level="2">2 m</button>
+      <button type="button" data-level="3">3 m</button>
+      <button type="button" id="play" aria-pressed="false">Play</button>
+    </div>
 
     <label class="block" for="offset">Suppose the terrain model is wrong everywhere by</label>
-    <input id="offset" type="range" min="-2" max="2" step="1" value="0">
+    <input id="offset" type="range" min="-2" max="2" step="0.25" value="0">
+    <div class="row">
+      <button type="button" data-offset="-2">2 m lower</button>
+      <button type="button" data-offset="0">As modelled</button>
+      <button type="button" data-offset="2">2 m higher</button>
+    </div>
     <p id="offset-text" class="note"></p>
 
     <p class="count"><strong id="count">–</strong> <span id="count-text">loading buildings…</span></p>
     <p id="range" class="note"></p>
+    <p id="in-view" class="note"></p>
+
+    <figure id="chart-box">
+      <figcaption>Flagged buildings by water level</figcaption>
+      <div id="chart"></div>
+    </figure>
+
+    <details id="filters">
+      <summary>Filters <span id="filter-state"></span></summary>
+      <fieldset>
+        <legend>Draw</legend>
+        <div class="choices">
+        <label><input type="radio" name="show" value="all" checked><span>All</span></label>
+        <label><input type="radio" name="show" value="flagged" checked><span>Flagged</span></label>
+        <label><input type="radio" name="show" value="clear" checked><span>Not flagged</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Building height</legend>
+        <div class="choices wrap">
+        <label><input type="checkbox" name="height" value="low" checked><span>Under 3 m</span></label>
+        <label><input type="checkbox" name="height" value="mid" checked><span>3 to 4.5 m</span></label>
+        <label><input type="checkbox" name="height" value="tall" checked><span>4.5 m and over</span></label>
+        <label><input type="checkbox" name="height" value="none" checked><span>Not detected</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Footprint area</legend>
+        <div class="choices">
+        <label><input type="checkbox" name="size" value="small" checked><span>Under 50 m²</span></label>
+        <label><input type="checkbox" name="size" value="medium" checked><span>50 to 150 m²</span></label>
+        <label><input type="checkbox" name="size" value="large" checked><span>Over 150 m²</span></label>
+        </div>
+      </fieldset>
+      <p class="note">Height and area filters change the counts, chart and CSV. "Draw" only changes what is on the map.</p>
+    </details>
 
     <fieldset>
       <legend>Colour by</legend>
       <div class="choices">
         <label><input type="radio" name="colour" value="exposure" checked><span>Low ground</span></label>
+        <label><input type="radio" name="colour" value="chance"><span>Chance below</span></label>
         <label><input type="radio" name="colour" value="height"><span>Height</span></label>
       </div>
     </fieldset>
     <div id="legend"></div>
 
+    <label class="check"><input id="cells" type="checkbox"> Show low land cells (about 30 m)</label>
+
     <label class="block" for="scale">Vertical exaggeration: <output id="scale-text">3×</output></label>
     <input id="scale" type="range" min="1" max="6" step="1" value="3">
+
+    <div class="buttons">
+      <button type="button" id="view-3d">Top view</button>
+      <button type="button" id="view-all">Whole strip</button>
+      <button type="button" id="share">Copy link</button>
+      <button type="button" id="download">Download CSV</button>
+      <button type="button" id="image">Save image</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <p id="action-text" class="note" role="status"></p>
 
     <details>
       <summary>Limits of this map</summary>
@@ -59,6 +113,13 @@
       provided under COPERNICUS by the European Union and ESA; all rights reserved.
     </p>
   </main>
+
+  <aside id="card" hidden aria-label="Selected building">
+    <button type="button" id="card-close" aria-label="Close">×</button>
+    <h2>Selected building</h2>
+    <dl id="card-body"></dl>
+    <p class="note">Estimates from open data, not a survey of this building.</p>
+  </aside>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/deck.gl@9.0.38/dist.min.js"></script>
