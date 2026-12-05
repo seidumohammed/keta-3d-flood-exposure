@@ -1,0 +1,38 @@
+:root { --ink: #1c2328; --muted: #55636d; --paper: #ffffff; --line: #d8dee3; --accent: #0b6e7a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+#map { position: fixed; inset: 0; }
+#panel {
+  position: fixed; top: 12px; left: 12px; width: 330px; max-height: calc(100% - 24px); overflow: auto;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 12%);
+}
+h1 { font-size: 17px; margin: 0 0 4px; line-height: 1.25; }
+.lead, .note, .credit { color: var(--muted); }
+.lead { margin: 0 0 10px; }
+.note { margin: 2px 0 8px; font-size: 12.5px; }
+.credit { font-size: 11px; margin: 10px 0 0; }
+fieldset { border: 0; padding: 0; margin: 0 0 10px; }
+legend, .block { display: block; font-weight: 600; margin-bottom: 4px; padding: 0; }
+.choices { display: flex; gap: 6px; }
+.choices label { flex: 1; }
+.choices input { position: absolute; opacity: 0; pointer-events: none; }
+.choices span { display: block; text-align: center; padding: 5px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.choices input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+.choices input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.count { margin: 8px 0 2px; }
+.count strong { font-size: 26px; font-variant-numeric: tabular-nums; }
+#legend { margin-bottom: 10px; font-size: 12.5px; }
+#legend div { display: flex; align-items: center; gap: 8px; }
+#legend i { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+details { border-top: 1px solid var(--line); padding-top: 8px; }
+summary { cursor: pointer; font-weight: 600; }
+details ul { padding-left: 18px; margin: 6px 0 0; font-size: 12.5px; }
+a { color: var(--accent); }
+.maplibregl-ctrl-bottom-right { z-index: 1; }
+
+@media (max-width: 640px) {
+  #panel { top: auto; bottom: 0; left: 0; width: 100%; max-height: 48%; border-radius: 12px 12px 0 0; }
+}

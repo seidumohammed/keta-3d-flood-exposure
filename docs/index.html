@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keta in 3D: buildings on low ground</title>
+  <meta name="description" content="Building heights and a low-ground screen for Keta, Ghana, from open data, with its error shown.">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="map" aria-label="3D map of buildings in Keta"></div>
+
+  <main id="panel">
+    <h1>Keta in 3D: buildings on low ground</h1>
+    <p class="lead">A screening view from open data. It is not a flood forecast and not advice about any single building.</p>
+
+    <fieldset>
+      <legend>Water level, metres above the EGM2008 geoid</legend>
+      <div class="choices">
+        <label><input type="radio" name="level" value="1"><span>1 m</span></label>
+        <label><input type="radio" name="level" value="2" checked><span>2 m</span></label>
+        <label><input type="radio" name="level" value="3"><span>3 m</span></label>
+      </div>
+    </fieldset>
+
+    <label class="block" for="offset">Suppose the terrain model is wrong everywhere by</label>
+    <input id="offset" type="range" min="-2" max="2" step="1" value="0">
+    <p id="offset-text" class="note"></p>
+
+    <p class="count"><strong id="count">–</strong> <span id="count-text">loading buildings…</span></p>
+    <p id="range" class="note"></p>
+
+    <fieldset>
+      <legend>Colour by</legend>
+      <div class="choices">
+        <label><input type="radio" name="colour" value="exposure" checked><span>Low ground</span></label>
+        <label><input type="radio" name="colour" value="height"><span>Height</span></label>
+      </div>
+    </fieldset>
+    <div id="legend"></div>
+
+    <label class="block" for="scale">Vertical exaggeration: <output id="scale-text">3×</output></label>
+    <input id="scale" type="range" min="1" max="6" step="1" value="3">
+
+    <details>
+      <summary>Limits of this map</summary>
+      <ul>
+        <li>The terrain model (Copernicus GLO-30, 2011–2015) includes roofs and trees. Its specification allows about 4 m of vertical error at 90 % confidence, more than the water levels shown.</li>
+        <li>Heights come from a model run on Sentinel-2 images (2023). Their published mean error of 1.5 m was measured in North America, Europe and Japan, not in Africa. Nothing here was checked on the ground.</li>
+        <li>Water levels are fixed surfaces. No tides, surge, waves, rain, drainage, sea defences or coastal erosion.</li>
+        <li>Some buildings are missing from OpenStreetMap or have changed since.</li>
+      </ul>
+    </details>
+    <p class="credit">
+      Footprints © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL).
+      Heights: <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D Temporal</a> (CC BY 4.0).
+      Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018
+      provided under COPERNICUS by the European Union and ESA; all rights reserved.
+    </p>
+  </main>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/deck.gl@9.0.38/dist.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

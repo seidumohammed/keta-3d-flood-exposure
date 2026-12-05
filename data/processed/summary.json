@@ -1,0 +1,124 @@
+{
+  "study_area_bbox": [
+    0.95,
+    5.88,
+    1.02,
+    5.96
+  ],
+  "osm_snapshot": "2026-12-01T00:00:00Z",
+  "footprints": 10659,
+  "footprint_area_m2": 889605,
+  "presence_threshold": 0.34,
+  "footprints_with_height": 9050,
+  "height_percentiles_m": {
+    "10": 2.2,
+    "50": 3.4,
+    "90": 4.7,
+    "99": 6.5
+  },
+  "height_threshold_sensitivity": {
+    "0.2": {
+      "footprints_with_height": 9726,
+      "median_height_m": 3.09
+    },
+    "0.34": {
+      "footprints_with_height": 9050,
+      "median_height_m": 3.38
+    },
+    "0.5": {
+      "footprints_with_height": 7996,
+      "median_height_m": 3.69
+    }
+  },
+  "source_agreement": {
+    "detected_building_pixels_within_4m_of_osm": 0.735,
+    "osm_footprints_with_detected_pixel": 0.849
+  },
+  "osm_levels_tag_check": {
+    "0": {
+      "n": 21,
+      "median_height_m": 3.7
+    },
+    "1": {
+      "n": 1,
+      "median_height_m": 3.3
+    },
+    "2": {
+      "n": 6,
+      "median_height_m": 6.4
+    }
+  },
+  "ground_elevation_land_percentiles_m": {
+    "5": 0.21,
+    "25": 0.48,
+    "50": 1.54,
+    "75": 2.47,
+    "95": 3.7
+  },
+  "building_ground_percentiles_m": {
+    "5": 0.81,
+    "25": 2.04,
+    "50": 2.78,
+    "75": 3.43,
+    "95": 4.25
+  },
+  "footprints_without_elevation": 13,
+  "dem_error_estimate_land_median_m": 0.54,
+  "dem_sigma_assumed_m": 2.43,
+  "scenarios": [
+    {
+      "level_m": 1.0,
+      "buildings_with_elevation": 10646,
+      "below": 772,
+      "below_and_connected": 750,
+      "connected_by_dem_offset": {
+        "-2": 5816,
+        "-1": 2368,
+        "+0": 750,
+        "+1": 0,
+        "+2": 0
+      },
+      "below_even_if_dem_reads_4m_low": 0,
+      "possibly_below_if_dem_reads_4m_high": 10616,
+      "expected_below_normal_error": 2748,
+      "built_volume_connected_m3": 293761,
+      "below_using_raw_dem_cell": 163
+    },
+    {
+      "level_m": 2.0,
+      "buildings_with_elevation": 10646,
+      "below": 2515,
+      "below_and_connected": 2368,
+      "connected_by_dem_offset": {
+        "-2": 9571,
+        "-1": 5816,
+        "+0": 2368,
+        "+1": 750,
+        "+2": 0
+      },
+      "below_even_if_dem_reads_4m_low": 0,
+      "possibly_below_if_dem_reads_4m_high": 10646,
+      "expected_below_normal_error": 4187,
+      "built_volume_connected_m3": 761544,
+      "below_using_raw_dem_cell": 874
+    },
+    {
+      "level_m": 3.0,
+      "buildings_with_elevation": 10646,
+      "below": 6282,
+      "below_and_connected": 5816,
+      "connected_by_dem_offset": {
+        "-2": 10616,
+        "-1": 9571,
+        "+0": 5816,
+        "+1": 2368,
+        "+2": 750
+      },
+      "below_even_if_dem_reads_4m_low": 0,
+      "possibly_below_if_dem_reads_4m_high": 10646,
+      "expected_below_normal_error": 5782,
+      "built_volume_connected_m3": 1741037,
+      "below_using_raw_dem_cell": 2483
+    }
+  ]
+}
